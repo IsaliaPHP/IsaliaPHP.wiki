@@ -12,7 +12,7 @@ Entonces, crearemos la siguiente lista de proyectos los que iremos trabajando en
 - [Tienda simple](https://github.com/nelsonrojasn/SimpleMVC/wiki/Tienda-simple)
 - [Encomiendas o delivery](https://github.com/nelsonrojasn/SimpleMVC/wiki/Encomiendas-o-delivery)
 
-Si estás interesado en aprender para qué sirve cada componente dentro del framework puedes dirigirte a la sección API de SimpleMVC
+Si estás interesado en aprender para qué sirve cada componente dentro del framework puedes dirigirte a la sección [API de SimpleMVC](https://github.com/nelsonrojasn/SimpleMVC/wiki/Api-de-simplemvc)
 
 Suerte en este viaje.
 
