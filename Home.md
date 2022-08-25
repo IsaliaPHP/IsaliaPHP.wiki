@@ -7,10 +7,10 @@ Reiteramos que el nombre de SimpleMVC tiene su razón en nuestro intento por cre
 Dicho esto, en esta documentación vamos a ir creando ejemplos clásicos de aplicaciones sencillas que pudieran ser de utilidad para ti o como punto de partida como servicio a alguien de tu comunidad.
 
 Entonces, crearemos la siguiente lista de proyectos los que iremos trabajando en cada una de las páginas de la wiki.
-- Blog personal/empresarial
-- Agenda de pacientes
-- Tienda simple
-- Encomiendas o delivery
+- [Blog personal/empresarial](https://github.com/nelsonrojasn/SimpleMVC/wiki/Blog-personal-empresarial)
+- [Agenda de pacientes](https://github.com/nelsonrojasn/SimpleMVC/wiki/Agenda-de-pacientes)
+- [Tienda simple](https://github.com/nelsonrojasn/SimpleMVC/wiki/Tienda-simple)
+- [Encomiendas o delivery](https://github.com/nelsonrojasn/SimpleMVC/wiki/Encomiendas-o-delivery)
 
 Si estás interesado en aprender para qué sirve cada componente dentro del framework puedes dirigirte a la sección API de SimpleMVC
 
