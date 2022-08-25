@@ -1,5 +1,3 @@
-# Bienvenidas y bienvenidos a SimpleMVC wiki!
-
 Si has llegado a esta página te felicitamos por probar SimpleMVC. Esperamos que puedas sacar provecho de las ideas de este framework pensado en la comunidad de habla hispana.
 
 Si llegaste aquí es porque esperabas aprender a utilizarlo para llevar a cabo algún proyecto o tarea/asignación personal o del colegio/universidad/instituto.
