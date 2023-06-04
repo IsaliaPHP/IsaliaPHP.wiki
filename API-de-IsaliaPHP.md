@@ -420,3 +420,22 @@ El método **destroy** eliminar todo el contenido de una sesión de usuario. Es 
     Session::destroy();
 ```
 
+
+# Clase Console
+
+La clase Console (Consola en español) se ha creado para dejar evidencia de acciones que sean de utilidad como auditoría o para efectos de desarrollo. Su finalidad es escribir mensajes en un archivo de texto que se genera diariamente.
+
+A continuación se describen sus métodos.
+
+### writeLog
+
+Sintaxis
+```php
+writeLog(string $mensaje)
+```
+
+El método **writeLog** escribe el contenido de $mensaje dentro del archivo de texto del día. Los archivos se crean en App/Temp/Logs
+
+```php
+Console::writeLog("El usuario $usuario ha iniciado sesión");
+```
