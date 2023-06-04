@@ -1,1 +1,224 @@
 Bienvenidas y bienvenidos al API de IsaliaPHP. Aquí expondremos cada una de las clases que componen este framework.
+
+# Clase Load
+
+La clase Load (Cargar en español) aloja métodos estáticos que permiten incluir elementos de visualización como vistas o vistas parciales, así como también asignar la plantilla HTML padre sobre la cual se cargarán las vistas.
+
+A continuación se describen sus métodos.
+
+### view
+
+Sintaxis
+```php
+view($partial_name, $parameters = null)
+```
+
+El método **view** nos permite cargar una vista en una acción del controlador. El primer parámetro recibe el nombre del archivo de la vista que será recuperado desde App/Views. El segundo parámetro (opcional), permite enviar un arreglo asociativo PHP con diferentes variables que uno pudiera necesitar en la vista. En sí, el segundo parámetro es la vía de comunicación entre la acción del controlador y la vista.
+
+```php
+class HomeController extends Controller
+{
+    public function index() 
+    {
+        //cargar la página inicial
+        $this->pagina = (new Pagina)->findById(1);
+        Load::view("Home/index", $this->getProperties());
+    }
+}
+```
+
+En el ejemplo, usamos **Load::view** para cargar la vista ubicada en App/Views/Home/index.phtml. No es necesario pasar la extensión porque eso ya lo agrega el método. En el segundo parámetro del ejemplo aprovechamos una característica de la clace Controller que nos permite agregar propiedades directamente en él (usando $this->propiedad). Como se aprecia, el ejemplo crear una propiedad llamada **pagina** en la que asigna un registro de la tabla **pagina** recuperado desde el modelo **Pagina** usando el método **findById** (buscar por id). Luego todas las propiedades que uno pueda agregar en la acción del controlador (o que vengan desde la acción initialize y/o beforeFilter) pasarán a la vista si usamos el método del controlador llamado **getProperties**. Dicho método se encarga de convertir las propiedades para que luego la vista las pueda utilizar como variables independientes.
+
+**Load::view** debe utilizarse dentro de las acciones de los controladores.
+
+
+### partial
+
+Sintaxis
+```php
+partial($partial_name, $parameters = null)
+```
+
+El método **partial** nos permite cargar una **vista parcial** desde las vistas o desde las plantillas. El primer parámetro recibe el nombre del archivo de la vista parcial que será recuperado desde App/Views/_Shared/Partials. El segundo parámetro (opcional), permite enviar un arreglo asociativo PHP con diferentes variables que uno pudiera necesitar en la vista. En sí, el segundo parámetro es la vía de comunicación entre la vista y la vista parcial.
+
+```php
+<!doctype html>
+<html>
+    <head>
+        <title>IsaliaPHP les da la bienvenida</title>
+        <link rel="stylesheet" type="text/css" 
+              href="<?= PUBLIC_PATH ?>css/simple.css">
+    </head>
+    <body>
+    	<?php echo Load::getContent(); ?>    	
+  	<?php echo Load::partial('footer'); ?>
+    </body>
+</html>
+```
+Este ejemplo es una plantilla. En las plantillas se recibe el contenido de las vistas usando **Load::getContent**, y se pueden invocar vistas parciales con **Load::partial**. Para este caso, se ha cargado la vista parcial "footer" que será buscada desde App/Views/_Shared/Partials/footer.phtml.
+
+Los usos de las vistas parciales son principalmente para poder contar con un trozo de código que puede cargarse desde diferentes vistas o plantillas. Por ejemplo un menú, una sección de enlaces, una lista de archivos descargables, la cabecera con el logo y nombre del sitio, una sección de suscribirse, entre otros tantos usos que uno vea que se repiten entre las diferentes vistas y que uno quisiera modificar una vez para que los cambios se apliquen en todos los lugares donde se haya utilizado la vista parcial.
+
+
+### getContent
+
+Sintaxis
+```php
+getContent()
+```
+
+El método **getContent** es útil cuando creamos plantillas. Internamente IsaliaPHP aloja el contenido de las vistas en memoria y luego las guarda en una variable interna de la clase (_content). Para obtener todo el contenido que se ha guardado en _content usamos el método **getContent**.
+
+```php
+<!doctype html>
+<html>
+    <head>
+        <title>IsaliaPHP les da la bienvenida</title>
+        <link rel="stylesheet" type="text/css" 
+              href="<?= PUBLIC_PATH ?>css/simple.css">
+    </head>
+    <body>
+    	<?php echo Load::getContent(); ?>
+    </body>
+</html>
+```
+En el ejemplo, la plantilla dibujará el contenido de cada vista utilizada desde las acciones del controlador.
+
+
+### setTemplate
+
+Sintaxis
+```php
+setTemplate($template_name)
+```
+
+El método **setTemplate** nos permite definir con qué plantilla se cargarán las vistas al momento de enviarse como resultado al navegador del usuario. De forma predeterminada, IsaliaPHP no usa una plantilla, sino que expone las vistas con su contenido directo. Por eso es necesario que cada controlador, o en cada acción del controlador, se pueda definir qué plantilla será la encargada de "adornar" visualmente nuestras vistas.
+
+```php
+<?php
+
+class HomeController extends Controller
+{
+    public function initialize()
+    {
+        Load::setTemplate('default');
+    }
+    
+    public function index() 
+    {
+        $this->pagina = (new Pagina)->findById(1);
+        Load::view("Home/index", $this->getProperties());
+    }
+
+}
+```
+En este ejemplo, usamos el método **initialize** del controlador para definir que todas las acciones del controlador utilizarán la plantilla **default**. Las plantillas se alojan en App/Views/_Shared/Templates. Su extensión es también **.phtml**.
+
+Como se indicó antes, puede usarse el método **setTemplate** como elemento general, o puede usarse por cada acción del controlador.
+Digamos que queremos que una cierta acción se ejecute como petición AJAX (una llamada asíncrona desde el navegador del cliente que no recarga la página completa). Entonces en dicha acción enviaremos por ejemplo una respuesta como JSON (una notación para objetos en Javascript). Si tenemos una plantilla destinada para tal efecto, usaremos **setTemplate** como en el siguiente ejemplo:
+
+```php
+
+    //método modificar_perfil del controlador Recursos
+    public function modificar_perfil(int $perfil_id, int $recurso_id, int $estado)
+    {
+        Load::setTemplate('plain');
+        $this->result = (new PerfilRecurso)->actualizarConfiguracion(
+            $perfil_id, $recurso_id, $estado);
+        Load::view("Recursos/modificar_perfil", $this->getProperties());
+    }
+```
+
+Ahora veamos qué hace la plantilla **plain**
+
+```php
+//contenido de la plantilla plain
+<?= Load::getContent(); ?>
+```
+Sólo pasa el contenido de lo que se genere en la vista, sin adornos (sin cabecera html, sin css, sin js)
+
+Y para finalizar, veremos qué hace la vista con las propiedades enviadas desde el controlador.
+
+```php
+//entrega el contenido de $result que se genera como un arreglo asociativo 
+//$result puede contener los siguientes valores
+// $result = ['result' => 'ok']
+// $result = ['result' => 'error']
+
+echo json_encode($result);
+```
+Con eso, la petición AJAX recibirá un objeto JSON con la propiedad result, la que tendrá que evaluar para saber si la actualización del perfil fue exitosa (ok) o si no pudo realizarse (error)
+
+El uso de plantillas diferentes nos permite hacer variadas salidas de contenido, no solo HTML. Podemos enviar descargas de archivos, archivos PDF, planillas XLSX (Excel), archivos de texto plano (txt), XML, JSON, entre otras tantas ideas.
+
+
+### setContent
+
+Sintaxis
+```php
+setContent($contenido)
+```
+
+El método **setContent** es un método que sólo es útil dentro del método **view** de esta misma clase. Su utilidad en dicho método es permitir guardar al contenido resultante de la carga de las variables y el archivo de la vista almacenándolos en la variable de clase _content. Esto permitirá posteriormente recuperar el contenido con **getContent**.
+
+
+### controllerFromUrl
+
+Sintaxis
+```php
+controllerFromUrl(string $url)
+```
+
+El método **controllerFromUrl** es un método que sólo es útil que se carga desde el controlador frontal (el archivo index.php ubicado en la carpeta public). Este método es el encargado de traducir las peticiones que realizan los usuarios desde el navegador para luego invocar al controlador y acción requeridos como petición.
+
+
+# Clase Router
+
+La clase Router (Enrutador en español) permite hacer redirecciones dentro de las acciones del controlador.
+
+### to
+
+Sintaxis
+```php
+to(string $route)
+```
+
+El método **to** es un método que nos permite indicar hacia qué acción y controlador deberemos redirigir al usuario desde la acción actual.
+Por ejemplo, si un usuario inicia sesión, debemos redireccionarlo hacia la página inicial (el controlador y acción inicial)
+
+```php
+
+//redirigir al controlador y acción predeterminados (Home/index)
+Router::to("");
+
+//redirigir al controlador Productos, a su acción predeterminada (index)
+Router::to("Productos");
+
+//redirigir al controlador Login, a su acción entrar
+Router::to("Login/entrar");
+
+```
+A modo de convenición, en un controlador encargado de hacer un CRUD (crear, leer, actualizar y borrar) se estila que al terminar cada acción que afecta datos se redireccione hacia la acción index, es decir, cuando se envía el formulario para crear un registro, y la creación es exitosa, se hace redirección. Cuando estamos editando y enviamos el formulario, y la actualización es realizada, redirigimos. Lo mismo cuando pedimos borrar un registro. Pero esto es un comportamiento en el que uno puede no estar de acuerdo. Por ejemplo en vez de redirigir en la edición, permanecemos en el formulario editando en vez de redirigir. Cuando usuario decide volver al inicio, entonces él puede hacerlo a su gusto. Es otra forma de ver y resolver la situación.
+
+
+# Clase Request
+
+La clase Request (Petición en español) se encarga de abstraer los elementos globales de PHP $_POST y $_GET, permitiendo un acceso más seguro a los valores en ellos almacenados.
+
+### hasPost
+
+Sintaxis
+```php
+hasPost(string $var)
+```
+
+El método **hasPost** (tiene envío) se utiliza para saber si fue enviada una cierta variable de formulario. Las variables de formulario se reciben por su propiedad **name** (nombre) y es a ellas a las que consultamos en el método. Por ejemplo, si tenemos un formulario de login, tendremos dos variables: usuario y clave.
+
+```php
+    if (Request::hasPost("usuario") && Request::hasPost("clave")) {
+        //procesar la verificación de usuario con usuario y clave
+    }
+```
+**hasPost** nos devuelve verdaro si encuentra la variable y falso en caso que no esté disponible.
+
+
