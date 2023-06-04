@@ -169,7 +169,7 @@ Sintaxis
 controllerFromUrl(string $url)
 ```
 
-El método **controllerFromUrl** es un método que sólo es útil que se carga desde el controlador frontal (el archivo index.php ubicado en la carpeta public). Este método es el encargado de traducir las peticiones que realizan los usuarios desde el navegador para luego invocar al controlador y acción requeridos como petición.
+El método **controllerFromUrl** es un método que sólo se carga desde el controlador frontal (el archivo index.php ubicado en la carpeta public). Este método es el encargado de traducir las peticiones que realizan los usuarios desde el navegador para luego invocar al controlador y acción requeridos respectivos.
 
 
 # Clase Router
