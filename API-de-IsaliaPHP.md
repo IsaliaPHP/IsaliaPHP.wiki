@@ -440,6 +440,6 @@ El método **writeLog** escribe el contenido de $mensaje dentro del archivo de t
 Console::writeLog("El usuario $usuario ha iniciado sesión");
 ```
 
-Se puede invocar el método **writeLog** en las acciones del controlador, en los métodos, en las vistas, en alguna librería o ayudante (Helper)
+Se puede invocar el método **writeLog** en las acciones del controlador, los modelos, vistas, librerías (App/Libs) o ayudante (App/Helpers)
 
 
