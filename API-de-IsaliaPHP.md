@@ -350,3 +350,73 @@ Si volvemos al mismo ejemplo la url anterior **www.ejemplo.com/productos?pagina=
 
 Al pasar por la acción del controlador, los valores vendrán: para $pagina_actual en "5", y para $orden_de_visualizacion en "asc".
 
+
+# Clase Session
+
+La clase Session (Sesión en español) aloja métodos estáticos que permiten cargar datos en el global $_SESSION de PHP. Son variables que permanecen en la conexión de cada usuario y que son útiles por ejemplo para establecer si el usuario está conectado, o alguna configuración especial del mismo.
+
+A continuación se describen sus métodos.
+
+### set
+
+Sintaxis
+```php
+set(string $key, $value)
+```
+
+El método **set** permite asignar un valor en la lista de propiedades que almacenará la clase.
+
+```php
+    Session::set('ha_iniciado_sesion', true);
+    Session::set('nombre_usuario', 'admin');
+    Session::set('id_usuario', 1);
+```
+
+
+### get
+
+Sintaxis
+```php
+get(string $key)
+```
+
+El método **get** permite obtener un valor desde la lista de propiedades almacenada en la clase.
+
+```php
+    if (Session::get('ha_iniciado_sesion') === true) {
+        echo Session::get('nombre_usuario');
+        echo Session::get('id_usuario');
+    }
+```
+
+
+### delete
+
+Sintaxis
+```php
+delete(string $key)
+```
+
+El método **delete** permite eliminar un valor desde la lista de propiedades almacenada en la clase.
+
+```php
+    //eliminamos la variable ha_iniciado_sesion
+    Session::delete('ha_iniciado_sesion');
+```
+
+
+
+### destroy
+
+Sintaxis
+```php
+destroy()
+```
+
+El método **destroy** eliminar todo el contenido de una sesión de usuario. Es útil cuando queremos cerrar sesión de un usuario en el sitio.
+
+```php
+    //destruimos la sesión del usuario
+    Session::destroy();
+```
+
