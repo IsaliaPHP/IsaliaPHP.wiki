@@ -222,3 +222,131 @@ El método **hasPost** (tiene envío) se utiliza para saber si fue enviada una c
 **hasPost** nos devuelve verdaro si encuentra la variable y falso en caso que no esté disponible.
 
 
+### post
+
+Sintaxis
+```php
+post(string $var)
+```
+
+El método **post** permite extraer una variable que esté cargada en el global $_POST para que podamos utilizarla de acuerdo a la necesidad de la acción en el controlador.
+
+Si volvemos al mismo ejemplo del formulario de login, complementaremos el código para aclarar su funcionalidad.
+
+```php
+    if (Request::hasPost("usuario") && Request::hasPost("clave")) {
+        $valor_de_usuario = Request::post("usuario");
+        $valor_de_clave = Request::post("clave");
+
+        //procesar la verificación de usuario con usuario y clave
+    }
+```
+
+Hemos alojado los contenidos enviados en el formulario de login en $valor_de_usuario y $valor_de_clave respectivamente. Con dichos valores ahora podríamos utilizar alguna consulta a la base de datos para verificar si algún usuario coincide con el par de datos recuperados.
+
+Ahora bien, cuando tenemos formularios con muchos datos, como por ejemplo para actualizar o crear un registro, podemos valernos de una estrategia simplificada.
+
+Usualmente creamos los formularios de la siguiente forma:
+
+```html
+<form action="Productos/agregar" method="post">
+    <label>Nombre</label>
+    <input type="text" name="nombre" />
+    <label>Descripción</label>
+    <textarea name="descripcion"></textarea>
+    <label>Precio</label>
+    <input type="text" name="precio" />
+    <button type="submit">Crear producto</button>
+</form>
+```
+
+Si luego quisiéramos validar que cada elemento fue enviado (bien nos valdría también incluir el atributo required en cada input) tendríamos que hacer una verificación con muchos atributos:
+
+```php
+    if (Request::hasPost("nombre") && Request::hasPost("descripcion") && Request::hasPost("precio")) {
+        //crear el producto con los datos recibidos
+        $producto = new Producto();
+        $producto->nombre = Request::post('nombre');
+        $producto->descripcion = Request::post('descripcion');
+        $producto->precio = Request::post('precio');
+        $producto->save();
+        Router::to("Productos");
+    }
+```
+
+Pero como la idea es buscar estrategias para escribir menos, vamos a reescribir el formulario de forma que lo enviemos como una unidad, como un paquete.
+
+```html
+<form action="Productos/agregar" method="post">
+    <label>Nombre</label>
+    <input type="text" name="producto[nombre]" required />
+    <label>Descripción</label>
+    <textarea name="producto[descripcion]" required></textarea>
+    <label>Precio</label>
+    <input type="text" name="producto[precio]" required />
+    <button type="submit">Crear producto</button>
+</form>
+```
+
+Y modificamos el comportamiento del controlador
+
+```php
+    if (Request::hasPost("producto")) {
+        //crear el producto con los datos recibidos
+        $producto = new Producto();
+        $producto->load(Request::post('producto'));
+        $producto->save();
+        Router::to("Productos");
+    }
+```
+
+Por ahora bajamos de 9 líneas de código a 7, pero el caso es que estamos creando un registro con 3 atributos. Qué sería si tuviéramos 10 o 15 atributos?
+
+En ese caso, la estrategia 1 crecería de acuerdo a la cantidad de atributos, pero la estrategia 2, la de usar un paquete de datos, sería constante. No necesitamos más que esas 7 líneas (bueno, aún podemos incluir algún if para validar que se crea el producto, pero con eso ya bastaría)
+
+
+### hasGet
+
+Sintaxis
+```php
+hasGet(string $var)
+```
+
+El método **hasGet** (tiene variable de url) se utiliza para saber si fue enviada una cierta variable de url. Las variables de url generalmente las vemos en los buscadores, o en las páginas de los bancos. Usualmente se envían como **www.ejemplo.com/ruta1?variable1=valor1&variable2=valor2**
+Aquí, en este ejemplo son variables de url **variable1** y **variable2**
+
+Podríamos enviar en ellas la página actual dentro de un conjunto paginado de datos o información, o el orden que tienen los datos.
+
+```php
+    if (Request::hasGet("pagina")) {
+        $pagina_actual = Request::get("pagina");
+    }
+    if (Request::hasGet("orden")) {
+        $orden_de_visualizacion = Request::get("orden");
+    }
+```
+**hasGet** nos devuelve verdaro si encuentra la variable y falso en caso que no esté disponible.
+
+
+### get
+
+Sintaxis
+```php
+get(string $var)
+```
+
+El método **get** permite extraer una variable que esté cargada en el global $_GET para que podamos utilizarla de acuerdo a la necesidad de la acción en el controlador.
+
+Si volvemos al mismo ejemplo la url anterior **www.ejemplo.com/productos?pagina=5&orden=asc**
+
+```php
+    if (Request::hasGet("pagina")) {
+        $pagina_actual = Request::get("pagina");
+    }
+    if (Request::hasGet("orden")) {
+        $orden_de_visualizacion = Request::get("orden");
+    }
+```
+
+Al pasar por la acción del controlador, los valores vendrán: para $pagina_actual en "5", y para $orden_de_visualizacion en "asc".
+
